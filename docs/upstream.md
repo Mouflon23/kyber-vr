@@ -1,71 +1,35 @@
-# Upstream scope (locked for kyber-vr)
+# Upstream scope (pinned for kyber-vr)
 
-This file records **which GitLab namespace**, **which repository**, and **which commit** we treat as the upstream baseline. Update it when you intentionally move pins.
+Records which Kyber namespace, repositories and versions kyber-vr targets. Update when moving pins.
 
-## Primary GitLab group
+## Canonical namespace: `gitlab.com/kyber.stream`
 
-**Canonical dependency path:** [`https://gitlab.com/groups/kyber`](https://gitlab.com/groups/kyber) (`gitlab.com/kyber`, subgroups `core`, `apps`, `deps`, `ops`).
+Updated 2026-11-03. The main Kyber README now points to **`gitlab.com/kyber.stream`** (`apps/kyber-desktop`, `apps/kyber-installer`, wiki, FAQ). The older `gitlab.com/kyber` paths used in the previous version of this file are superseded.
 
-**Rationale:** The public GitLab API returns many **public** repositories under `kyber` (desktop app, web client, core crates, forks). Anonymous `git ls-remote` succeeds for the repos we care about.
+Note: anonymous GitLab API listing of the group may return an empty set; that does not mean the repositories are private. Verify by cloning.
 
-## `gitlab.com/kyber.stream` (secondary for now)
+## Desktop host + client: `apps/kyber-desktop`
 
-The group exists (`full_path`: `kyber.stream`), but **anonymous** `GET /api/v4/groups/<id>/projects?include_subgroups=true` returns an **empty** list. The top-level [`kyber/kyber`](https://gitlab.com/kyber/kyber) README still links to wiki/installer paths under `kyber.stream`; treat those as **documentation or packaging** references until you have a token that can see projects there.
+- **Repository:** https://gitlab.com/kyber.stream/apps/kyber-desktop
+- **Target version:** **0.29.0** (released 2026-10-08). Commit SHA: to record after the first successful clone and build.
+- **Previous pin:** 0.26.0 (`4578ad30cc081c3f760946dafea8c35a1f37fb6c`, on `gitlab.com/kyber`).
+- **Toolchain:** Rust 1.89.0 (per changelog 0.20.0), Debian/Ubuntu build host. Windows binaries are cross-built with `./build-win32.sh` (mingw-w64) from Linux; use WSL2 or a Linux VM on Windows.
+- **Notable since 0.26.0:** WebSocket transport in kymux, GStreamer grab backend, macOS server, cancel-safe kymux protocols, x264 4:4:4.
 
-**Implication for this repo:** implement and pin code against **`gitlab.com/kyber/*`**, not `kyber.stream`, until you confirm access or a mirror.
+## Core crates (integration surface for kyber-vr)
 
-## Smallest runnable sample (video + control)
+| Crate | Role |
+|-------|------|
+| `kyctl` | Control plane: connection setup, auth, orchestration |
+| `kymux` | Data plane: video, audio, inputs over QUIC |
+| `kynput` | Input capture/injection (keyboard, mouse, gamepad, clipboard) |
+| `kymedia` | Capture, encode/decode, mux |
+| `kyutil` | Shared utilities (IPC, logging) |
 
-**Repository:** [`kyber/apps/kyber-desktop`](https://gitlab.com/kyber/apps/kyber-desktop)
+## Clients not yet public
 
-**Clone URL:** `https://gitlab.com/kyber/apps/kyber-desktop.git`
+- `kyber-android`, `kyber-ios`: referenced in the main README, marked "Published soon". No XR/OpenXR client is public (checked 2026-11-03).
 
-**Default branch:** `main`
+## License
 
-**Pinned commit (resolved 2026-05-14):** `4578ad30cc081c3f760946dafea8c35a1f37fb6c` (current `HEAD` on `main`; matches annotated tag **`0.26.0`**)
-
-**Why this repo:** Upstream README describes it as the remote **host + client** using **FFmpeg** and **libVLC**, with scripts to run **`run_controller.sh`** (host) and **`run_client.sh <host_ip>`** (client)—i.e. desktop **video path + input path**, not an isolated codec demo.
-
-**Build entrypoints (upstream):**
-
-- Linux: `./build-linux.sh` → output under `rootfs-x86_64-linux-gnu/`, then `run_controller.sh` / `run_client.sh`
-- Windows: `./build-win32.sh` (optional `-p` for flattened package)
-- macOS: `./build-macos.sh`
-
-**Local workspace (this repo):** `upstream/kyber-desktop` — clone at the pin + `git submodule update --init --recursive` completed **2026-05-14** (anonymous HTTPS). A **full compile** was **not** run here: the Windows dev machine had **no `rustc`/`cargo` in PATH**, and upstream’s **Windows artifact** path is **`./build-win32.sh` run from a Unix shell** with the **Debian/Ubuntu + `mingw-w64`** stack listed in the kyber-desktop `README` (cross-compile layout), not “double-click in PowerShell.” For a native Linux binary, use **Debian Bookworm / Ubuntu 24.04** (per README), install system deps + **Rust 1.89.0** + `cargo-c@0.10.15`, then `./build-linux.sh`. Re-pin `Pinned commit` only if your successful build differs.
-
-## Meta / “where to start” documentation repo
-
-**Repository:** [`kyber/kyber`](https://gitlab.com/kyber/kyber)
-
-**Clone URL:** `https://gitlab.com/kyber/kyber.git`
-
-**Default branch:** `main`
-
-**Pinned commit (resolved 2026-05-14):** `c1c05062c13015e8082430158c82852633423bf1` (current `HEAD` on `main`)
-
-**Role:** Architecture overview and index of **`core`** vs **`apps`** components—not necessarily the binary you run for desktop streaming.
-
-## Core libraries (for later SDK-style integration)
-
-Public **`core`** projects under `gitlab.com/kyber` (all default branch `main` per API):
-
-| Project        | Path |
-|----------------|------|
-| `kyctl`        | `kyber/core/kyctl` |
-| `kymux`        | `kyber/core/kymux` |
-| `kynput`       | `kyber/core/kynput` |
-| `kymedia`      | `kyber/core/kymedia` |
-| `kyutil`       | `kyber/core/kyutil` |
-| `kysdk`        | `kyber/core/kysdk` |
-
-Use these when you outgrow “run upstream scripts” and need explicit crate/ABI boundaries.
-
-## Related apps (not the minimal desktop path)
-
-- [`kyber/apps/kyber-web`](https://gitlab.com/kyber/apps/kyber-web) — browser client
-- [`kyber/apps/kyber-installer`](https://gitlab.com/kyber/apps/kyber-installer) — installer packaging
-
-## License reminder (from upstream README)
-
-Kyber materials describe **AGPLv3-or-later** with a **commercial** license option. Validate distribution plans against upstream `LICENSE` before shipping binaries.
+`LicenseRef-Kyber-Commercial OR AGPL-3.0-or-later`. Contributions upstream require Kyber's CLA.
