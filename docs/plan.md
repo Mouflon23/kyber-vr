@@ -53,6 +53,23 @@ Cross-cutting: **performance overlay + latency logging** (#8) and **third-party 
 - **GPU vendors:** both **NVENC** (Kyber's default) and **AMF** must be supported. Encoding goes through Kyber, so kyber-vr has no vendor-specific encode code. Nvidia is validated by community testers (#9).
 - **Codec:** user-selectable (H.264 / HEVC, AV1 when supported by the GPU), as in Virtual Desktop.
 
+## User-facing settings (parity with Virtual Desktop / ALVR)
+
+Settings offered by the reference apps, to match or deliberately differ from:
+
+| Setting | Virtual Desktop | ALVR | kyber-vr plan |
+|---------|-----------------|------|---------------|
+| Resolution / quality preset | yes | yes | yes |
+| Refresh rate (up to 120 Hz) | yes | yes | yes |
+| Bitrate | fixed + automatic | constant or adaptive | fixed + adaptive (Kyber dynamic bitrate) |
+| Codec | H.264, H.264+, HEVC, HEVC 10-bit, AV1 | H.264, HEVC, AV1, 10-bit | user choice, limited to what the GPU encodes |
+| Frame interpolation | Synchronous Spacewarp | — | later, after M5 |
+| Foveated encoding | — | fixed foveated rendering | M5 |
+| Sharpening / gamma / colour | yes | colour correction | later |
+| Frame buffering | — | configurable buffer | **minimal, off by default**: every buffered frame adds latency |
+| Runtime choice | SteamVR or VDXR | SteamVR | KyberXR (M4) or SteamVR driver (M6) |
+| Performance overlay | yes, per-stage latency | statistics graphs | yes, same breakdown as VD (#8) |
+
 ## Measurement method
 
 - Software timestamps at each stage (capture, encode, network, decode, display), on Kyber's synchronized clock, shown in an in-headset overlay and recorded in logs (#8).
