@@ -36,13 +36,34 @@ flowchart LR
 
 ## Milestones
 
-0. **Baseline measurements** — measure Virtual Desktop (SteamVR and VDXR) and ALVR on the target setup. Define the method (high-speed camera or photodiode; motion-to-photon and glass-to-glass). Without this, "faster than VD" cannot be claimed.
+0. **Baseline measurements** — measure Virtual Desktop (SteamVR and VDXR) and ALVR on the reference setup, using their built-in performance statistics (VD overlay, ALVR statistics). kyber-vr will expose the same per-stage figures through its own overlay and logs (#8). Without this baseline, "faster than VD" cannot be claimed.
 1. **Upstream bootstrap** — re-pin on `kyber.stream` 0.29.0, build `kyber-desktop` (Linux/WSL2, then Windows cross-build). Quick test: `kyber-web` in the Quest browser for a flat-desktop latency datapoint.
 2. **Quest native client (flat)** — Rust OpenXR app on Quest 3 showing a Kyber stream on a quad layer. Main technical risk: compiling Kyber client crates for Android without a public `kyber-android`.
 3. **Pose loop + stereo test scene** — pose uplink over `kymux`, stereo test renderer on PC (no game), first motion-to-photon numbers.
 4. **KyberXR runtime** — OpenXR runtime on Windows (D3D11 first); first OpenXR games playable.
 5. **Latency optimisations** — sliced encoding/sending, zero buffering end to end, pose prediction aligned on Kyber's clock, encoder-side foveation, Wi-Fi 6E tuning.
 6. **SteamVR driver** — compatibility with OpenVR-only titles.
+
+Cross-cutting: **performance overlay + latency logging** (#8) and **third-party testing on Nvidia GPUs** (#9).
+
+## Reference test setup and hardware support
+
+- **Dev machine:** AMD Radeon RX 6800 (RDNA 2) → **AMF** encoder, H.264 / HEVC only (no AV1 encode on RX 6000).
+- **Network:** PC wired by Ethernet to a Livebox 7 (Wi-Fi 5, 5 GHz); headset used in the office one floor above the box, which is the real day-to-day playing condition. All apps are compared in the same conditions, so the comparison stays fair; a better network is not a prerequisite.
+- **GPU vendors:** both **NVENC** (Kyber's default) and **AMF** must be supported. Encoding goes through Kyber, so kyber-vr has no vendor-specific encode code. Nvidia is validated by community testers (#9).
+- **Codec:** user-selectable (H.264 / HEVC, AV1 when supported by the GPU), as in Virtual Desktop.
+
+## Measurement method
+
+- Software timestamps at each stage (capture, encode, network, decode, display), on Kyber's synchronized clock, shown in an in-headset overlay and recorded in logs (#8).
+- Logs: averages by default (one line per second + end-of-session summary); per-frame detail only when enabled in settings.
+- Baselines from Virtual Desktop's performance overlay and ALVR's statistics, same location and network.
+- Limitation: software timestamps don't include the headset panel's own display time; it is identical across apps, so it does not bias the comparison.
+
+## Risks
+
+- **AMF latency:** AMF is still marked experimental in Kyber and historically slower than NVENC (0.29.0 reduced AMF encode latency). Watch it closely in M0/M2 numbers.
+- **Android client crates:** no public `kyber-android` (see M2).
 
 ## Licensing
 
